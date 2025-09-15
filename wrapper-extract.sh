@@ -1,0 +1,22 @@
+#!/bin/bash
+set -e
+
+if [ -z "${1}" ]; then
+  echo "Please provide an daf archive as argument"
+  exit 1
+fi
+
+archive="${1}"
+if [ ! -f "${archive}" ]; then
+  echo "File ${archive} does not exist"
+  exit 1
+fi
+# create full path to archive variable
+archive_full_path=$(readlink -f "${1}")
+
+extraction_path=$(pwd)"/extractions"
+mkdir -p ${extraction_path}
+
+docker run --rm --user $(id -u):$(id -g) -v ${archive_full_path}:/tmp/${archive} -v ${extraction_path}:/app/extractions daf-extractor
+
+echo "Extraction created in ${extraction_path}"
